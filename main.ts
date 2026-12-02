@@ -8,11 +8,12 @@ const horoscope =
   'Libra: Venus weighs every word; you will soften "this breaks prod" to "maybe consider," and the maybe will ship exactly as written.';
 
 // The gate accepts UTF-8 text of 1 to 159 characters on a single line.
-// Refuse anything outside that window rather than ship an invalid file.
-const length = [...horoscope].length;
-const breaksLine = horoscope.includes("\n") || horoscope.includes("\r");
-if (length < 1 || length > 159 || horoscope.trim() === "" || breaksLine) {
-  throw new Error(`horoscope length ${length} is outside the gate`);
+// Refuse anything outside that window rather than ship an invalid file:
+// a rejected run scores nothing, while a loud local failure is fixable.
+const codePoints = [...horoscope].length;
+const breaksLine = /[\r\n]/.test(horoscope);
+if (codePoints < 1 || codePoints > 159 || horoscope.trim() === "" || breaksLine) {
+  throw new Error(`horoscope length ${codePoints} is outside the gate`);
 }
 
 const destination = "/output/entry.txt";
